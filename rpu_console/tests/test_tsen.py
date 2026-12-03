@@ -76,3 +76,16 @@ def test_bad_file_is_reported_not_loaded(tmp_path):
     (tmp_path / "bad.toml").write_text('sensor_id = "X"\n[air_thermistor]\na = 1\n')
     cals, errors = tsen.load_calibrations([tmp_path])
     assert cals == {} and len(errors) == 1
+
+
+@pytest.mark.parametrize("sensor_id, air_t, temp, pres", [
+    # 2021 workbook cached answers (KalCloud tests/test_tsen_import.py):
+    # thermistor at 1000 counts -> column L; D1 8867430, D2 8552192 -> M, N.
+    ("TSEN-RACHUTS-B01", -74.8078813783593, 36.6300897216797, 1024.22102837531),
+    ("TSEN-RACHUTS-B07", -71.8234779760548, 33.61296875, 984.185020334572),
+])
+def test_b01_b07_match_the_workbook(sensor_id, air_t, temp, pres):
+    cal = CALS[sensor_id]
+    assert tsen.air_temperature(1000, cal) == pytest.approx(air_t, rel=1e-9)
+    got = tsen.pressure_and_temperature(8867430, 8552192, cal)
+    assert got == pytest.approx((temp, pres), rel=1e-9)

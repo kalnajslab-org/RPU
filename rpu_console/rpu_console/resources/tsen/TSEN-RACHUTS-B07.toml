@@ -1,0 +1,31 @@
+# TSEN calibration — board B07 (workbook status AVAILABLE).
+#
+# Copied from KalCloud datapipe/tests/test_tsen_import.py (B07_T, B07_P), itself
+# from the 2021 coefficients workbook ("Temperature calculation" and
+# "Pressure calculation 1st order" sheets).
+# Same format as the TOMLs KalCloud's import_tsen_cal.py writes.
+
+sensor_id = "TSEN-RACHUTS-B07"
+
+[air_thermistor]
+# Thermistor id is TBD in the workbook, so the Steinhart-Hart set (sh_*) is the
+# GENERIC row's; a, b, k are B07's own.
+thermistor = "TBD"
+thermistor_constants = "GENERIC"
+a = 4121.09905076
+b = -112.556469283
+k = 62881.2048558
+sh_a = 4.1095645357e-07
+sh_b = -7.22500497519e-06
+sh_c = 0.000379546476974
+sh_d = 0.000711819723047
+
+[pressure_sensor]
+model = "MS5803"
+second_order = false
+c1 = 39513
+c2 = 35575
+c3 = 23591
+c4 = 23263
+c5 = 31871
+c6 = 29041

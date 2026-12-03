@@ -1,0 +1,28 @@
+# TSEN calibration — board B01 (thermistor THAIR_A36; workbook status ST2-C1-TTL5-1).
+#
+# Copied from KalCloud datapipe/tests/test_tsen_import.py (B01_T, B01_P), itself
+# from the 2021 coefficients workbook ("Temperature calculation" and
+# "Pressure calculation 1st order" sheets).
+# Same format as the TOMLs KalCloud's import_tsen_cal.py writes.
+
+sensor_id = "TSEN-RACHUTS-B01"
+
+[air_thermistor]
+thermistor = "THAIR_A36"
+a = 4123.61289653
+b = -109.352340219
+k = 62874.6418891
+sh_a = 4.05654091888e-07
+sh_b = -6.52671491713e-06
+sh_c = 0.000378261200678
+sh_d = 0.000708097393314
+
+[pressure_sensor]
+model = "MS5803"
+second_order = false
+c1 = 40210
+c2 = 35393
+c3 = 23721
+c4 = 22636
+c5 = 31509
+c6 = 28711
