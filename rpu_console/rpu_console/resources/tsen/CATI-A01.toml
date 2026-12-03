@@ -1,0 +1,57 @@
+# TSEN calibration — CATI A01
+#
+# TEST / REFERENCE DATA. Transcribed from
+#   ~/Desktop/platform/TSEN rachuts - Temperature & pressure calculation.xlsx
+# (row 36 for the pressure sensor, row 11 for the thermistor). Usable for the
+# synthetic and bench test flights; NOT the calibration for any real RATS ECU.
+#
+# tests/test_tsen.py pins this file's worked example, so a transcription slip
+# here fails the suite rather than quietly biasing a pressure.
+
+sensor_id = "CATI-A01"
+
+# --- air thermistor ---------------------------------------------------------
+#
+# ⚠️ The spreadsheet carries ONE thermistor example and TWO pressure sensors, so
+# these constants are not demonstrably A01's — they are the sheet's only
+# thermistor row, paired here for want of a per-sensor set. Replace when the
+# real per-sensor thermistor calibration arrives.
+#
+#   R = k * (counts - a) / (b - counts)
+#   T = 1/(sh_a*ln(R)^3 + sh_b*ln(R)^2 + sh_c*ln(R) + sh_d) - 273.15
+#
+# Worked example from the sheet: counts 3915 -> R 3207.28119 ohm -> 10.8356575 C
+[air_thermistor]
+a = 4120.33770962
+b = -114.691746809
+k = 62941.9436852
+sh_a = 4.1095645357e-7
+sh_b = -7.22500497519e-6
+sh_c = 3.79546476974e-4
+sh_d = 7.11819723047e-4
+
+# --- pressure sensor --------------------------------------------------------
+#
+# C1-C6 are the factory PROM values, unique to this physical device.
+#
+# ⚠️ model is "MS5803" in the source spreadsheet, with NO variant suffix. MS5803
+# is a family (-01BA, -02BA, -05BA, -14BA, -30BA) whose members carry different
+# SECOND-ORDER constants, so second-order compensation cannot be applied until
+# the exact part number is known. datapipe/tsen.py refuses rather than silently
+# falling back to first order. First-order results are unaffected.
+#
+# Worked example from the sheet, first order:
+#   D1 8914738, D2 8399388 -> DT -24036, TEMP 19.18421631 C, P 999.0543448 hPa
+[pressure_sensor]
+model = "MS5803"
+# Second-order compensation DISABLED: "MS5803" carries no variant suffix, and the
+# family's members have different second-order constants. Matches what
+# tsen_import.py writes for an unidentifiable model — the two must agree, or the
+# synthetic generator and the pipeline would compute different pressures.
+second_order = false
+c1 = 41040
+c2 = 37196
+c3 = 24195
+c4 = 23747
+c5 = 32904
+c6 = 28471

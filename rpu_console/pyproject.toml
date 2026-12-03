@@ -11,6 +11,7 @@ requires-python = ">=3.9"
 dependencies = [
     "PyQt6",
     "pyserial",
+    "tomli; python_version < '3.11'",
     "pyobjc-framework-Cocoa; sys_platform == 'darwin'",  # Dock name; cosmetic
 ]
 
@@ -24,7 +25,7 @@ rpu-console = "rpu_console.app:main"
 packages = ["rpu_console"]
 
 [tool.setuptools.package-data]
-rpu_console = ["resources/*.png"]
+rpu_console = ["resources/*.png", "resources/tsen/*.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

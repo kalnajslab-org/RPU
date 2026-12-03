@@ -1,0 +1,28 @@
+# TSEN calibration — board B08 (the RPU bench unit).
+#
+# Copied from KalCloud datapipe/tests/test_tsen_apply.py (TestFieldOrder.B08),
+# itself from the 2021 coefficients workbook, rows 19 / 35.
+# Same format as the TOMLs KalCloud's import_tsen_cal.py writes.
+
+sensor_id = "TSEN-RACHUTS-B08"
+
+[air_thermistor]
+a = 4120.26774177
+b = -110.628888636
+k = 62873.4532107
+sh_a = 2.353084113e-07
+sh_b = -1.604061419e-06
+sh_c = 0.0003148480938
+sh_d = 0.0009296084258
+
+[pressure_sensor]
+# Bare "MS5803" in the workbook: second order stays off until the variant is
+# confirmed, as in KalCloud.
+model = "MS5803"
+second_order = false
+c1 = 39784
+c2 = 36476
+c3 = 23917
+c4 = 24106
+c5 = 30887
+c6 = 28895

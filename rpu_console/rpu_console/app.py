@@ -12,6 +12,7 @@ from . import __version__
 from .config import CONFIG_PATH, load_config, save_config
 from .parser import drop_stale_round_robin, parse_line
 from .sources import FileSource, SerialSource, SyntheticSource, list_usb_ports
+from .tsen import CAL_KEYS, USER_CAL_DIR, TsenCalibrator, load_calibrations
 from .widgets import LogView, ValuePanel
 
 BAUDS = ["9600", "19200", "38400", "57600", "115200", "230400", "460800", "921600"]
@@ -22,6 +23,7 @@ STANDBY_STATUS_INTERVAL_S = 60  # firmware console status report interval set on
 PUMP_REPLY_RE = re.compile(r"pump (ON|OFF)\b")
 MEASURE_OPC_RE = re.compile(r"Sensors enabled: OPC=(\d)")
 ICON_PATH = Path(__file__).resolve().parent / "resources" / "icon.png"
+NO_TSEN = "(none: raw only)"
 
 
 class MainWindow(QMainWindow):
@@ -33,7 +35,9 @@ class MainWindow(QMainWindow):
         self._line_count = 0
         self._rate_t = time.monotonic()
 
-        self.panel = ValuePanel(self.cfg["stale_s"])
+        self.tsen = TsenCalibrator(fallback_s=float(self.cfg["stale_s"]))
+        self.tsen_box = self._build_tsen_box()
+        self.panel = ValuePanel(self.cfg["stale_s"], group_widgets={"TSEN": self.tsen_box})
         self.log = LogView(int(self.cfg["max_log_lines"]))
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
         self.splitter.addWidget(self.panel)
@@ -57,6 +61,33 @@ class MainWindow(QMainWindow):
         self._restore_geometry()
         self.panel.reset()
         self._on_source_changed()
+        self._on_tsen_changed()
+        if self._tsen_errors:
+            self.state_label.setText(f"{len(self._tsen_errors)} TSEN calibration file(s) skipped; "
+                                     "see tooltip on the TSEN dropdown")
+
+    # ---- TSEN calibration ----------------------------------------------
+    def _build_tsen_box(self):
+        self._tsen_cals, self._tsen_errors = load_calibrations()
+        box = QComboBox()
+        box.addItem(NO_TSEN, "")
+        for sensor_id, cal in sorted(self._tsen_cals.items()):
+            model = cal["pressure_sensor"]["model"]
+            box.addItem(f"{sensor_id}  ({model})", sensor_id)
+        tip = (f"Which TSEN board is in this RPU; selects its calibration coefficients.\n"
+               f"Add KalCloud-format calibration TOMLs to {USER_CAL_DIR}")
+        if self._tsen_errors:
+            tip += "\n\nSkipped:\n" + "\n".join(self._tsen_errors)
+        box.setToolTip(tip)
+        idx = box.findData(self.cfg["tsen_sensor"])
+        box.setCurrentIndex(max(idx, 0))
+        box.currentIndexChanged.connect(self._on_tsen_changed)
+        return box
+
+    def _on_tsen_changed(self, *_):
+        sensor_id = self.tsen_box.currentData()
+        self.tsen.set_calibration(self._tsen_cals.get(sensor_id))
+        self.panel.clear(CAL_KEYS)
 
     # ---- toolbar -------------------------------------------------------
     def _build_toolbar(self):
@@ -287,6 +318,7 @@ class MainWindow(QMainWindow):
             self._on_pump_reply(m.group(1) == "ON")
         fields = drop_stale_round_robin(parse_line(line))
         if fields:
+            fields.update(self.tsen.process(fields, time.monotonic()))
             self.panel.update_fields(fields)
 
     def _flush(self):
@@ -322,6 +354,7 @@ class MainWindow(QMainWindow):
             "loop_file": self.loop_box.isChecked(),
             "geometry": bytes(self.saveGeometry().toHex()).decode(),
             "splitter": self.splitter.sizes(),
+            "tsen_sensor": self.tsen_box.currentData() or "",
         })
 
     def closeEvent(self, event):

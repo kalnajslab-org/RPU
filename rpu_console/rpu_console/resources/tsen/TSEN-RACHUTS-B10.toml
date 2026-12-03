@@ -1,0 +1,27 @@
+# TSEN calibration — board B10 (flight TSEN on RATS-05, thermistor THAIR_A44).
+#
+# Copied from KalCloud datapipe/tests/test_tsen_apply.py (TestFieldOrder.B10),
+# itself from the 2021 coefficients workbook.
+# Same format as the TOMLs KalCloud's import_tsen_cal.py writes.
+
+sensor_id = "TSEN-RACHUTS-B10"
+
+[air_thermistor]
+thermistor = "THAIR_A44"
+a = 4122.0099932
+b = -110.174900704
+k = 62860.1854123
+sh_a = 2.498407304e-07
+sh_b = -1.890426618e-06
+sh_c = 0.0003257075357
+sh_d = 0.0009405421556
+
+[pressure_sensor]
+model = "MS5803"
+second_order = false
+c1 = 40046
+c2 = 36355
+c3 = 23690
+c4 = 22709
+c5 = 33619
+c6 = 28735

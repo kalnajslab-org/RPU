@@ -1,0 +1,49 @@
+# TSEN calibration — CATI A02
+#
+# TEST / REFERENCE DATA. Transcribed from
+#   ~/Desktop/platform/TSEN rachuts - Temperature & pressure calculation.xlsx
+# (row 37 for the pressure sensor, row 11 for the thermistor). Usable for the
+# synthetic and bench test flights; NOT the calibration for any real RATS ECU.
+#
+# tests/test_tsen.py pins this file's worked example, so a transcription slip
+# here fails the suite rather than quietly biasing a pressure.
+
+sensor_id = "CATI-A02"
+
+# --- air thermistor ---------------------------------------------------------
+#
+# ⚠️ The spreadsheet carries ONE thermistor example and TWO pressure sensors, so
+# these constants are not demonstrably A01's — they are the sheet's only
+# thermistor row, paired here for want of a per-sensor set. Replace when the
+# real per-sensor thermistor calibration arrives.
+#
+#   R = k * (counts - a) / (b - counts)
+#   T = 1/(sh_a*ln(R)^3 + sh_b*ln(R)^2 + sh_c*ln(R) + sh_d) - 273.15
+#
+# Worked example from the sheet: counts 3915 -> R 3207.28119 ohm -> 10.8356575 C
+[air_thermistor]
+a = 4120.33770962
+b = -114.691746809
+k = 62941.9436852
+sh_a = 4.1095645357e-7
+sh_b = -7.22500497519e-6
+sh_c = 3.79546476974e-4
+sh_d = 7.11819723047e-4
+
+# --- pressure sensor --------------------------------------------------------
+#
+# C1-C6 are the factory PROM values, unique to this physical device.
+#
+# The MS5611 is a single part (-01BA), so its second-order constants are
+# unambiguous and datapipe/tsen.py can apply them.
+#
+# Worked example from the sheet, first order:
+#   D1 8785912, D2 8670778 -> DT 111930, TEMP 23.67068565 C, P 1041.32829 hPa
+[pressure_sensor]
+model = "MS5611"
+c1 = 48360
+c2 = 49715
+c3 = 29648
+c4 = 26091
+c5 = 33433
+c6 = 27510

@@ -12,6 +12,7 @@ DEFAULTS = {
     "loop_file": True,
     "max_log_lines": 5000,
     "stale_s": 5.0,
+    "tsen_sensor": "",
     "geometry": "",
     "splitter": [],
 }

@@ -30,9 +30,12 @@ FIELDS = [
     ("OPC", "d2500", "opc_d2500", "{:d}"),
     ("OPC", "d3000", "opc_d3000", "{:d}"),
     ("OPC", "d5000", "opc_d5000", "{:d}"),
+    ("TSEN", "Air T (C)", "tsen_cal_air_t", "{:.2f}"),
+    ("TSEN", "Pressure (hPa)", "tsen_cal_pres", "{:.2f}"),
+    ("TSEN", "Sensor T (C)", "tsen_cal_sensor_t", "{:.2f}"),
     ("TSEN", "Air T raw", "tsen_airt", "{:d}"),
-    ("TSEN", "Pressure", "tsen_pres", "{:d}"),
-    ("TSEN", "Press T", "tsen_ptemp", "{:d}"),
+    ("TSEN", "P raw (ptemp)", "tsen_ptemp", "{:d}"),
+    ("TSEN", "T raw (pres)", "tsen_pres", "{:d}"),
     ("TDLAS", "Mixing ratio", "tdlas_mixing_ratio", "{:.2f}"),
     ("TDLAS", "Background", "tdlas_background", "{}"),
     ("TDLAS", "Peak", "tdlas_peak", "{}"),
@@ -69,6 +72,8 @@ ROUND_ROBIN_STALE_FACTOR = 4
 
 
 def format_value(fmt, value):
+    if value is None:
+        return NO_DATA
     if isinstance(value, str):
         return value
     if isinstance(value, float) and math.isnan(value):
@@ -85,7 +90,8 @@ def format_value(fmt, value):
 class ValuePanel(QScrollArea):
     """Grouped value labels, flushed on a timer; stale values are greyed."""
 
-    def __init__(self, stale_s=5.0, parent=None):
+    def __init__(self, stale_s=5.0, group_widgets=None, parent=None):
+        """`group_widgets` maps a group name to a widget shown at the top of that group."""
         super().__init__(parent)
         self.stale_s = stale_s
         self._labels = {}      # key -> (QLabel, fmt)
@@ -102,6 +108,8 @@ class ValuePanel(QScrollArea):
                 box = QGroupBox(group)
                 grids[group] = QGridLayout(box)
                 col.addWidget(box)
+                if group_widgets and group in group_widgets:
+                    grids[group].addWidget(group_widgets[group], 0, 0, 1, 2)
             grid = grids[group]
             row = grid.rowCount()
             val = QLabel(NO_DATA)
@@ -135,6 +143,15 @@ class ValuePanel(QScrollArea):
             limit = self.stale_s * (ROUND_ROBIN_STALE_FACTOR if k in ROUND_ROBIN_KEYS else 1)
             stale = k not in self._updated or now - self._updated[k] > limit
             label.setEnabled(not stale)
+
+    def clear(self, keys):
+        """Blank the given values until they are next updated."""
+        for k in keys:
+            self._pending.pop(k, None)
+            self._updated.pop(k, None)
+            if k in self._labels:
+                self._labels[k][0].setText(NO_DATA)
+                self._labels[k][0].setEnabled(False)
 
     def reset(self):
         self._pending.clear()
