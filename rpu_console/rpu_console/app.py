@@ -72,8 +72,11 @@ class MainWindow(QMainWindow):
         box = QComboBox()
         box.addItem(NO_TSEN, "")
         for sensor_id, cal in sorted(self._tsen_cals.items()):
-            model = cal["pressure_sensor"]["model"]
-            box.addItem(f"{sensor_id}  ({model})", sensor_id)
+            thermistor = cal["air_thermistor"].get("thermistor")
+            if thermistor == "TBD":
+                thermistor = "thermistor TBD, generic S-H"
+            label = f"{sensor_id}  ({thermistor})" if thermistor else sensor_id
+            box.addItem(label, sensor_id)
         tip = (f"Which TSEN board is in this RPU; selects its calibration coefficients.\n"
                f"Add KalCloud-format calibration TOMLs to {USER_CAL_DIR}")
         if self._tsen_errors:

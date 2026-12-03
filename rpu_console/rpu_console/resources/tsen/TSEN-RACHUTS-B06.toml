@@ -1,0 +1,53 @@
+# TSEN calibration — imported, do not edit by hand.
+#
+# Imported from TSEN rachuts - Temperature & pressure calculation 2021 (coefficients).xlsx
+# by datapipe.tsen_import (init_flight --tsen-cal, or scripts/tools/import_tsen_cal.py) on 2026-12-03.
+# Re-import from the source workbook rather than editing these numbers;
+# the importer verifies them against the workbook's own worked answers.
+#
+# Workbook label: TSEN RACHUTS_B06   (tagged ST2-C1-TTL3-3)
+# Pressure sensor: sheet 'Pressure calculation 1st order' row 33
+# Air thermistor:  sheet 'Temperature calculation' row 17, thermistor THAIR_A29
+# Not read: 'Pressure calculation 2nd order' (same headers, later in the workbook)
+
+sensor_id = "TSEN-RACHUTS-B06"
+
+[source]
+file = "TSEN rachuts - Temperature & pressure calculation 2021 (coefficients).xlsx"
+sha256 = "fc2b82be0d664b652dc7def9cde44cd0e9c0d6385316c13a2d4a221383c04247"
+imported = 2026-12-03
+label = "TSEN RACHUTS_B06"
+
+# R = k * (counts - a) / (b - counts)
+# T = 1/(sh_a*ln(R)^3 + sh_b*ln(R)^2 + sh_c*ln(R) + sh_d) - 273.15
+[air_thermistor]
+a = 4121.90556875
+b = -111.608210132
+k = 62870.1965881
+sh_a = 4.465703858e-07
+sh_b = -8.22100138645e-06
+sh_c = 0.000386560616503
+sh_d = 0.000748392611195
+thermistor = "THAIR_A29"
+
+# C1-C6 are the factory PROM values, unique to this physical device.
+# `model` selects the second-order temperature compensation and cannot
+# be inferred — see datapipe/tsen.py.
+# The workbook names no model for this board; MS5803 is the
+# family its reference sensor and its 2nd-order sheet use. The VARIANT
+# (-01BA, …) is unconfirmed: set model = "MS5803-01BA" and
+# second_order = true once the instrument team confirms it.
+[pressure_sensor]
+model = "MS5803"
+# ⚠️ Second-order compensation DISABLED: this exact part number is not
+#    known to datapipe/tsen.py, and the MS58xx variants carry different
+#    second-order constants. Pressures below 20 degC therefore carry a
+#    systematic error — at the -60 degC float that is every reading.
+#    Set to true once the part number is confirmed and its constants added.
+second_order = false
+c1 = 40384
+c2 = 37607
+c3 = 24078
+c4 = 24376
+c5 = 31454
+c6 = 28987

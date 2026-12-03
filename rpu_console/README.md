@@ -39,8 +39,10 @@ maths is ported from KalCloud `datapipe/datapipe/tsen.py`. Note that `ptemp` is
 the pressure count D1 and `pres` is the temperature count D2. Values are computed
 from the full 24-bit `TSEN:` line, falling back to the packed JSON counts.
 
-Boards B01, B07, B08, B10 and the CATI A01/A02 references are bundled. To add another, drop
-a KalCloud-format TOML (as written by `scripts/tools/import_tsen_cal.py`) into
+Boards B01–B19 are bundled, imported with KalCloud's `datapipe.tsen_import` from
+`TSEN rachuts - Temperature & pressure calculation 2021 (coefficients).xlsx`
+(B11 and B20 have no coefficients there), plus the CATI A01/A02 references. To
+add or replace one, drop a KalCloud-format TOML (as written by `scripts/tools/import_tsen_cal.py`) into
 `~/.rpu_console/tsen/` and restart.
 
 ## Icon

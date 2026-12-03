@@ -12,7 +12,8 @@ A01 = CALS["CATI-A01"]
 
 def test_bundled_files_load():
     assert not ERRORS
-    assert {"TSEN-RACHUTS-B08", "TSEN-RACHUTS-B10", "CATI-A01", "CATI-A02"} <= set(CALS)
+    boards = {f"TSEN-RACHUTS-B{n:02d}" for n in range(1, 20) if n != 11}
+    assert boards | {"CATI-A01", "CATI-A02"} <= set(CALS)
 
 
 def test_spreadsheet_worked_examples():
